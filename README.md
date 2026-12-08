@@ -152,15 +152,25 @@ prose line numbers hidden.
 
 Tables and their captions are excluded from prose line numbering.
 
-Use `definitionbox`, `examplebox`, `hintbox`, or `solutionbox`:
+Use `definitionbox`, `examplebox`, `hintbox`, or `solutionbox` to highlight
+text with a tinted background and a thin accent along the right edge.
 
 ```latex
-\begin{examplebox}{Your example title}
+\begin{examplebox}{}
 Your content goes here.
 \end{examplebox}
 ```
 
-### Code with terminal input and output
+Keep the braces even when they are empty. You can use them for a note in the
+LaTeX source.
+
+### Code blocks and LiveCodes
+
+Click a Java, Haskell, or Python code box in the PDF to open its source in
+the corresponding LiveCodes editor. Haskell uses the
+[LiveCodes development playground](https://dev.livecodes.io/docs/languages/haskell/).
+The label in the upper-right corner shows the language of the first source
+listing, which is also the listing that opens in LiveCodes.
 
 Use `codebox` with `plainhaskell`, `plainpython`, or `plainjava` for the code.
 Add `terminal` inside the box to print commands and output below a divider:
@@ -177,8 +187,7 @@ f 1 2
 \end{codebox}
 ```
 
-The argument `{Haskell}` sets the box title.\
-Choose the matching `plain...` environment for syntax highlighting.\
+Choose the `plain...` environment for the language you want to highlight.\
 In Beamer, put the box in a `\begin{frame}[fragile]` frame.\
 Omit `terminal` for a code-only box.
 Code lines are numbered. Each terminal line gets a `>` prefix automatically;

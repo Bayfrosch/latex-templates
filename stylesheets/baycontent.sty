@@ -24,6 +24,112 @@
 % Attribution, license, and source revision: THIRD_PARTY_NOTICES.md.
 \RequirePackage[guardspace=false,fakeminted=false]{xlistings}
 \LoadLanguages{java,haskell,python}
+\RequirePackage{luacode}
+\tcbuselibrary{skins}
+
+\begin{luacode*}
+baylivecodes = {}
+local boxes = {}
+local callback_name = 'baycontent.livecodes'
+local language_names = { ljava = 'java', lhaskell = 'haskell', lpython = 'python' }
+
+function baylivecodes.begin_box()
+  boxes[#boxes + 1] = {}
+end
+
+function baylivecodes.end_box()
+  boxes[#boxes] = nil
+end
+
+function baylivecodes.begin_listing(language)
+  local box = boxes[#boxes]
+  if not box or box.url or box.lines or language == '' then return end
+
+  box.language = language_names[language] or language
+  box.lines = {}
+  local filename = status.filename
+  -- Capture the source before listings applies its highlighting and substitutions.
+  luatexbase.add_to_callback('process_input_buffer', function(line)
+    if status.filename == filename then
+      box.lines[#box.lines + 1] = line
+    end
+    return line
+  end, callback_name)
+end
+
+local function urlencode(value)
+  return (value:gsub('[^A-Za-z0-9._~-]', function(byte)
+    return string.format('%%%02X', byte:byte())
+  end))
+end
+
+function baylivecodes.end_listing(environment)
+  local box = boxes[#boxes]
+  if not box or not box.lines then return end
+
+  luatexbase.remove_from_callback('process_input_buffer', callback_name)
+  local lines = box.lines
+  box.lines = nil
+  local last = lines[#lines] or ''
+  local close = last:find('\\end{' .. environment .. '}', 1, true)
+  if close then
+    local prefix = last:sub(1, close - 1)
+    lines[#lines] = prefix:match('%S') and prefix or nil
+  end
+  if #lines == 0 then return end
+
+  local host = box.language == 'haskell' and 'dev.livecodes.io' or 'livecodes.io'
+  local language = urlencode(box.language)
+  local source = table.concat(lines, '\n') .. '\n'
+  -- LiveCodes decodes URLSearchParams values again with decodeURIComponent.
+  local content = urlencode((source:gsub('%%', '%%25')))
+  box.url = 'https://' .. host .. '/?no-defaults&active=script&script.language='
+    .. language .. '#script.content=' .. content
+end
+
+function baylivecodes.print_url()
+  local box = boxes[#boxes]
+  if box and box.url then tex.sprint(-2, box.url) end
+end
+
+function baylivecodes.print_language()
+  local box = boxes[#boxes]
+  if box and box.language then
+    tex.sprint(-2, (box.language:gsub('^%l', string.upper)))
+  end
+end
+\end{luacode*}
+
+\newcommand{\bay@livecodes@box}{%
+  \directlua{baylivecodes.begin_box()}%
+  \aftergroup\bay@livecodes@endbox}
+\newcommand{\bay@livecodes@endbox}{\directlua{baylivecodes.end_box()}}
+\newcommand{\bay@livecodes@link}{%
+  \edef\bay@livecodes@url{\directlua{baylivecodes.print_url()}}%
+  \ifx\bay@livecodes@url\@empty\else
+    \tcbhypernode{\href{\bay@livecodes@url}}{frame}%
+  \fi}
+\newcommand{\bay@code@language}{%
+  \edef\bay@code@label{\directlua{baylivecodes.print_language()}}%
+  \ifx\bay@code@label\@empty\else
+    \node[anchor=north east,inner sep=0pt,outer sep=0pt,
+      font=\sffamily\scriptsize\bfseries,text=BayText!80!white]
+      at ([xshift=-3mm,yshift=-1mm]interior.north east) {\bay@code@label};%
+  \fi}
+\newcommand{\bay@livecodes@listing}[1]{%
+  \AddToHook{env/#1/begin}{\def\bay@livecodes@env{#1}}%
+  \AddToHook{env/#1/end}{\directlua{baylivecodes.end_listing('#1')}}}
+\lst@AddToHook{Init}{%
+  \ifdefined\bay@livecodes@env
+    \directlua{baylivecodes.begin_listing("\luaescapestring{\lst@language}")}%
+  \fi}
+\bay@livecodes@listing{java}
+\bay@livecodes@listing{haskell}
+\bay@livecodes@listing{python}
+\bay@livecodes@listing{plainjava}
+\bay@livecodes@listing{plainhaskell}
+\bay@livecodes@listing{plainpython}
+
 % The surrounding box supplies the border and background.
 \lstdefinestyle{baycode}{frame=none,backgroundcolor={},numbers=left,numbersep=.75em,
   xleftmargin=2em,xrightmargin=0pt,aboveskip=0pt,belowskip=0pt,
@@ -53,17 +159,19 @@
 \xlstSetStyle{highlight}{\color{BayPrimary!65!black}\bfseries}
 
 \tcbset{baybox/.style={
-  colback=white,colbacktitle=#1!80!gray,colframe=#1!80!gray,
-  coltitle=black,coltext=black,fonttitle=\bfseries,
-  boxrule=0.6pt,arc=1mm,left=2mm,right=2mm,top=1mm,bottom=1mm,
+  colback=white,colframe=#1,coltext=black,
+  boxrule=0pt,rightrule=1pt,arc=1mm,sharp corners=east,
+  left=2mm,right=2mm,top=0.5mm,bottom=0.5mm,
   before skip=6pt,after skip=6pt}}
 \tcbset{baycodebox/.style={baybox=BayCode,
-  colframe=BayCode,colbacktitle=BayCode,colback=BayCodeLight}}
-\tcolorboxenvironment{java}{baycodebox,title={Code: Java}}
-\tcolorboxenvironment{haskell}{baycodebox,title={Code: Haskell}}
-\tcolorboxenvironment{python}{baycodebox,title={Code: Python}}
-\newtcolorbox{codebox}[2][]{baycodebox,title={Code: #2},
-  lower separated=true,#1}
+  colback=BayCodeLight,top=2.6mm,
+  enhanced,code=\bay@livecodes@box,
+  finish={\bay@code@language\bay@livecodes@link}}}
+\tcolorboxenvironment{java}{baycodebox}
+\tcolorboxenvironment{haskell}{baycodebox}
+\tcolorboxenvironment{python}{baycodebox}
+% Keep the legacy title argument so existing documents compile as written.
+\newtcolorbox{codebox}[2][]{baycodebox,lower separated=true,#1}
 % Switch panels before the listing environment opens its own group.
 \AddToHook{env/terminal/before}{\tcblower}
 \newcommand{\bay@terminalprompt}[1]{{\BayCodeFont\small\color{BayText!65!white}\textgreater}}
@@ -74,10 +182,10 @@
     columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,
     mathescape=false,texcl=false,escapeinside={}{},escapebegin={},escapeend={}}}{}
 \newtcolorbox{definitionbox}[2][]{baybox=BayPrimary,
-  colback=BayAccent!80!lightgray,title={Definition: #2},#1}
+  colback=BayAccent!80!lightgray,#1}
 \newtcolorbox{examplebox}[2][]{baybox=BayExample,
-  colback=BayExampleLight!80!lightgray,title={Example: #2},#1}
+  colback=BayExampleLight!80!lightgray,#1}
 \newtcolorbox{hintbox}[2][]{baybox=BayHint,
-  colback=BayHintLight!80!lightgray,title={Hint: #2},#1}
+  colback=BayHintLight!80!lightgray,#1}
 \newtcolorbox{solutionbox}[2][]{baybox=BaySolution,
-  colback=BaySolutionLight!80!lightgray,title={Solution: #2},#1}
+  colback=BaySolutionLight!80!lightgray,#1}
