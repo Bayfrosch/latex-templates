@@ -139,10 +139,10 @@ For presentations, provide a shorter author name for the footer:
 ```
 
 Slides keep explicit frame titles and subtitles. An untitled frame inside a
-subsection uses the numbered subsection as its title. For longer decks, use
-`\documentclass[compactfootline]{baybeamer}` to show only the current section's
-link in the footer. Use `\section[Short label]{Full section title}` for long
-section names.
+subsection uses the numbered subsection as its title. Use
+`\documentclass[compactfootline]{baybeamer}` for a shorter footer with small
+section links and no author line. Use `\section[Short label]{Full section title}`
+for long section names.
 
 For sheets, set the running header with:
 

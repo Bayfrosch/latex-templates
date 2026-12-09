@@ -89,6 +89,14 @@
 \setbeamercolor{section in head/foot}{fg=BayText!70!white,bg=white}
 \setbeamerfont{author in head/foot}{size=\fontsize{9}{11},series=\mdseries}
 \setbeamerfont{section in head/foot}{size=\fontsize{9}{11},series=\mdseries}
+\ifbay@compactfootline
+  \setbeamerfont{section in head/foot}{size=\fontsize{7}{8}}
+  \newcommand{\bay@footlineheight}{7pt}
+  \newcommand{\bay@footlinedepth}{3pt}
+\else
+  \newcommand{\bay@footlineheight}{3.2ex}
+  \newcommand{\bay@footlinedepth}{1.6ex}
+\fi
 \setbeamertemplate{section in head/foot}{%
   {\color{BayNumber}\bfseries\strut\insertsectionhead}}
 \setbeamertemplate{section in head/foot shaded}{\strut\insertsectionhead}
@@ -106,9 +114,7 @@
       \ifnum##1=\c@section
         \bay@sectionlink{##1}{##2}{##3}{section in head/foot}%
       \else
-        \ifbay@compactfootline\else
-          \bay@sectionlink{##1}{##2}{##3}{section in head/foot shaded}%
-        \fi
+        \bay@sectionlink{##1}{##2}{##3}{section in head/foot shaded}%
       \fi
     \fi}%
   \dohead
@@ -121,7 +127,8 @@
       {\color{BayText!20!white}%
         \rule{\dimexpr\paperwidth-\beamer@leftmargin-\beamer@rightmargin\relax}{.3pt}}}%
     \nointerlineskip%
-    \begin{beamercolorbox}[wd=\paperwidth,ht=3.2ex,dp=1.6ex,
+    \begin{beamercolorbox}[wd=\paperwidth,ht=\bay@footlineheight,dp=\bay@footlinedepth,
       leftskip=\beamer@leftmargin,rightskip=\beamer@rightmargin]{author in head/foot}%
-      \insertshortauthor\hfill\bay@sectionnavigation%
+      \ifbay@compactfootline\else\insertshortauthor\fi
+      \hfill\bay@sectionnavigation%
     \end{beamercolorbox}}}
