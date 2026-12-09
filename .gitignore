@@ -1,5 +1,6 @@
 /build/
 /tests/
+/import/
 /local/code-animation/
 # LaTeX output from builds outside /build/ (for example, in an editor).
 *.aux

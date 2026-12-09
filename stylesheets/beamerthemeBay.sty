@@ -24,6 +24,17 @@
 \setbeamercolor{enumerate item}{fg=BayNumber}
 \setbeamercolor{enumerate subitem}{fg=BayNumber}
 \setbeamercolor{enumerate subsubitem}{fg=BayNumber}
+\setbeamercolor{section in toc}{parent=normal text}
+\setbeamercolor{subsection in toc}{parent=section in toc}
+\newcommand{\bay@tocentry}[3]{%
+  \leftskip=#1\relax
+  \leavevmode\llap{\textcolor{BayPrimary}{#2}\enspace}#3\par}
+\setbeamertemplate{section in toc}{%
+  \bay@tocentry{1.75em}{\inserttocsectionnumber}{\inserttocsection}}
+\setbeamertemplate{subsection in toc}{%
+  \bay@tocentry{3.5em}{\inserttocsectionnumber.\inserttocsubsectionnumber}{\inserttocsubsection}}
+\setbeamertemplate{subsubsection in toc}{%
+  \bay@tocentry{5.25em}{\inserttocsectionnumber.\inserttocsubsectionnumber.\inserttocsubsubsectionnumber}{\inserttocsubsubsection}}
 \setbeamercolor{block title}{fg=black,bg=BayPrimary!80!gray}
 \setbeamercolor{block body}{fg=black,bg=BayAccent!80!lightgray}
 \setbeamercolor{block title example}{fg=black,bg=BayExample!80!gray}

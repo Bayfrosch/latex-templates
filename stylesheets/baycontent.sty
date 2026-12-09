@@ -113,7 +113,7 @@ end
   \edef\bay@code@label{\directlua{baylivecodes.print_language()}}%
   \ifx\bay@code@label\@empty\else
     \node[anchor=north east,inner sep=0pt,outer sep=0pt,
-      font=\sffamily\scriptsize\bfseries,text=BayText!80!white]
+      font=\sffamily\scriptsize\bfseries,text=BayCodeMuted]
       at ([xshift=-3mm,yshift=-1mm]interior.north east) {\bay@code@label};%
   \fi}
 \newcommand{\bay@livecodes@listing}[1]{%
@@ -133,7 +133,7 @@ end
 % The surrounding box supplies the border and background.
 \lstdefinestyle{baycode}{frame=none,backgroundcolor={},numbers=left,numbersep=.75em,
   xleftmargin=2em,xrightmargin=0pt,aboveskip=0pt,belowskip=0pt,
-  identifierstyle=\color{black},
+  identifierstyle=\color{BayText},
   keywordstyle=[7]{\BayCodeFont\small\color{BayCodeType}}}
 \xlstlangoverride{java}{style=baycode,
   keywordstyle=[2]{\BayCodeFont\small\color{BayCodeType}},
@@ -146,17 +146,18 @@ end
   morekeywords=[7]{bool,bytearray,bytes,complex,dict,float,frozenset,int,list,memoryview,object,set,slice,str,tuple,type}}
 \xlstSetStyle{basic}{\BayCodeFont\small}
 \xlstNumFs{\scriptsize}
-\xlstSetStyle{keywordA}{\color{BayPrimary!65!black}\bfseries}
-\xlstSetStyle{keywordB}{\color{BayPrimary!65!black}}
-\xlstSetStyle{keywordC}{\color{BayPrimary!65!black}}
-\xlstSetStyle{keywordD}{\color{BayPrimary!65!black}\itshape}
-\xlstSetStyle{numbers}{\color{BayPrimary}}
-\xlstSetStyle{numprefix}{\color{BayPrimary}}
-\xlstSetStyle{literals}{\color{BayCodePurple!75!black}}
-\xlstSetStyle{comments}{\color{BayCodePurple!60!black}\itshape}
-\xlstSetStyle{linenumbers}{\color{BayCode!55!black}\scriptsize\sffamily}
-\xlstSetStyle{command}{\color{BayPrimary!65!black}}
-\xlstSetStyle{highlight}{\color{BayPrimary!65!black}\bfseries}
+\lstcolorlet{keywordA}{BayCodeKeyword}
+\lstcolorlet{keywordB}{BayCodeKeyword}
+\lstcolorlet{keywordC}{BayCodeKeyword}
+\lstcolorlet{numbers}{BayCodeLiteral}
+\lstcolorlet{numprefix}{BayCodeLiteral}
+\lstcolorlet{literals}{BayCodeLiteral}
+\lstcolorlet{linenumbers}{BayCodeMuted}
+\lstcolorlet{command}{BayCodeKeyword}
+\xlstSetStyle{keywordA}{\color{BayCodeKeyword}\bfseries}
+\xlstSetStyle{keywordD}{\color{BayCodeKeyword}\itshape}
+\xlstSetStyle{comments}{\color{BayCodeMuted}\itshape}
+\xlstSetStyle{highlight}{\color{BayCodeKeyword}\bfseries}
 
 \tcbset{baybox/.style={
   colback=white,colframe=#1,coltext=black,
@@ -164,7 +165,7 @@ end
   left=2mm,right=2mm,top=0.5mm,bottom=0.5mm,
   before skip=6pt,after skip=6pt}}
 \tcbset{baycodebox/.style={baybox=BayCode,
-  colback=BayCodeLight,top=2.6mm,
+  colback=BayCodeBackground,coltext=BayText,top=2.6mm,
   enhanced,code=\bay@livecodes@box,
   finish={\bay@code@language\bay@livecodes@link}}}
 \tcolorboxenvironment{java}{baycodebox}
@@ -174,7 +175,7 @@ end
 \newtcolorbox{codebox}[2][]{baycodebox,lower separated=true,#1}
 % Switch panels before the listing environment opens its own group.
 \AddToHook{env/terminal/before}{\tcblower}
-\newcommand{\bay@terminalprompt}[1]{{\BayCodeFont\small\color{BayText!65!white}\textgreater}}
+\newcommand{\bay@terminalprompt}[1]{{\BayCodeFont\small\color{BayCodeMuted}\textgreater}}
 \lstnewenvironment{terminal}
   {\lstset{style=baycode,language={},literate={},numbers=left,
     numberstyle=\bay@terminalprompt,stepnumber=1,numberblanklines=true,
