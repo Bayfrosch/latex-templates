@@ -52,6 +52,17 @@ the official `Fira_Code_v6.2.zip` release, plus its matching upstream license.
 Retain the license when redistributing the fonts. Fira Sans and Fira Mono come
 from the TeX distribution's `fira` package and are not bundled here.
 
+## Optional code-animation dependency by Florian Sihler
+
+- Upstream: https://github.com/EagleoutIce/code-animation
+- Revision checked: [`7359cf4a0a2d50972ec57e2d07a4cc89062bc331`](https://github.com/EagleoutIce/code-animation/tree/7359cf4a0a2d50972ec57e2d07a4cc89062bc331)
+
+The checked revision has no license file or grant of redistribution rights in
+its README or package source. xlistings' LPPL grant covers the xlistings work.
+Install code-animation directly from upstream into the ignored
+`local/code-animation/` directory. Obtain permission from the copyright holder
+before redistributing the package.
+
 ## TeX distribution dependencies
 
 Beamer, tcolorbox, listings, and the other packages loaded by them or xlistings

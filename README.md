@@ -193,6 +193,45 @@ Omit `terminal` for a code-only box.
 Code lines are numbered. Each terminal line gets a `>` prefix automatically;
 write the terminal text without adding the prefix yourself.
 
+### Animate code on Beamer slides
+
+Install Florian Sihler's code-animation from the repository root:
+
+```sh
+git clone --no-checkout https://github.com/EagleoutIce/code-animation.git local/code-animation
+git -C local/code-animation checkout --detach 7359cf4a0a2d50972ec57e2d07a4cc89062bc331
+```
+
+The Docker and native builds search this ignored directory. On a minimal native
+TeX installation, make sure `fontawesome` and `tikzmark` are installed.
+Load `code-animation` in the preamble of the slides that use it:
+
+```latex
+\documentclass{baybeamer}
+\usepackage{code-animation}
+
+\begin{document}
+\begin{frame}[fragile]{Adding two numbers}
+\begin{AnimateCode}[addition]{%
+  onslide={/1: Add the inputs,|2: Show the total},
+  handout={2/1}}
+\begin{plainpython}
+total = 2 + 3
+print(total)
+\end{plainpython}
+\end{AnimateCode}
+\end{frame}
+\end{document}
+```
+
+Use a distinct name such as `addition` for each animation block. The numbers
+in `onslide` refer to listing lines. `handout={2/1}` shows the second animation
+step on the first handout overlay. Save the example in `import/` and build
+with the `presentation` target to get both PDFs.
+
+The pinned revision has no redistribution license. See the
+[third-party notices](THIRD_PARTY_NOTICES.md#optional-code-animation-dependency-by-florian-sihler).
+
 ## License and credits
 
 The original templates, theme, build scripts, and documentation are licensed
