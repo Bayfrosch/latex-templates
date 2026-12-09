@@ -7,6 +7,10 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{beamerthemeBay}[2026/11/11 Personal Beamer theme]
 
+\newif\ifbay@compactfootline
+\DeclareOption{compactfootline}{\bay@compactfootlinetrue}
+\ProcessOptions\relax
+
 \usetheme{Madrid}
 
 \RequirePackage{baycolors}
@@ -14,6 +18,7 @@
 \setbeamercolor{structure}{fg=BayPrimary}
 \setbeamercolor{title}{fg=BayText,bg=white}
 \setbeamercolor{frametitle}{fg=BayText,bg=white}
+\setbeamercolor{framesubtitle}{fg=BayText!70!white}
 \setbeamercolor{alerted text}{fg=BayPrimary!65!black}
 \setbeamercolor{example text}{fg=BayExample!55!black}
 \setbeamertemplate{itemize items}[circle]
@@ -60,19 +65,23 @@
   \end{minipage}}
 \setbeamertemplate{frametitle}{%
   \vskip.4em%
-  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}%
-  \insertframetitle\par\vskip.2em}
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \ifx\insertframesubtitle\@empty\else
+    {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
+  \fi
+  \vskip.2em}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{headline}{}
 \AtBeginSection{}
 \AtBeginSubsection{}
 
-% Apply after the frame body so explicit frame titles cannot hide the subsection.
-% This hook also runs for fragile frames and each overlay.
+% Check after the body so explicit titles in fragile frames and overlays win.
 \AtEndEnvironment{beamer@frameslide}{%
   \ifbeamer@plainframe\else
-    \ifx\insertsubsection\@empty\else
-      \frametitle{{\color{BayNumber}\thesection.\thesubsection}\enspace\insertsubsection}%
+    \ifx\insertframetitle\@empty
+      \ifnum\c@subsection>0\relax
+        \frametitle{{\color{BayNumber}\thesection.\thesubsection}\enspace\insertsubsection}%
+      \fi
     \fi
   \fi}
 
@@ -83,21 +92,24 @@
 \setbeamertemplate{section in head/foot}{%
   {\color{BayNumber}\bfseries\strut\insertsectionhead}}
 \setbeamertemplate{section in head/foot shaded}{\strut\insertsectionhead}
-% Use Beamer's navigation entries with fixed gaps instead of stretched spacing.
+\newcommand{\bay@sectionlink}[4]{%
+  \hskip1.25em%
+  \def\insertsectionhead{#1.\ #2}%
+  \hyperlink{Navigation#3}{\usebeamertemplate{#4}}}
+
 \newcommand{\bay@sectionnavigation}{%
   \begingroup
   \usebeamerfont{section in head/foot}\usebeamercolor[fg]{section in head/foot}%
   \def\slideentry##1##2##3##4##5##6{}%
   \def\sectionentry##1##2##3##4##5{%
     \ifnum##5=\c@part
-      \hskip1.25em%
-      \def\insertsectionhead{##1.\ ##2}%
-      \hyperlink{Navigation##3}{%
-        \ifnum##1=\c@section
-          \usebeamertemplate{section in head/foot}%
-        \else
-          \usebeamertemplate{section in head/foot shaded}%
-        \fi}%
+      \ifnum##1=\c@section
+        \bay@sectionlink{##1}{##2}{##3}{section in head/foot}%
+      \else
+        \ifbay@compactfootline\else
+          \bay@sectionlink{##1}{##2}{##3}{section in head/foot shaded}%
+        \fi
+      \fi
     \fi}%
   \dohead
   \endgroup}

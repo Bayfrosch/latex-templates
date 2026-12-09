@@ -76,8 +76,8 @@ def build(input_dir, output_dir, target):
                    '-interaction=nonstopmode', '-halt-on-error',
                    f'-outdir={destination}', f'-jobname={jobname}']
         if mode:
-            command.append(r'-usepretex=\def\BayMode{' + mode +
-                           r'}\PassOptionsToClass{' + mode + r'}{baybeamer}')
+            command.append(r'-usepretex=\def\BayBuildMode{' + mode +
+                           r'}\let\BayMode\BayBuildMode')
         command.append(source.name)
         print(f'Building {source} -> {destination / (jobname + ".pdf")}', flush=True)
         subprocess.run(command, cwd=source.parent, env=job_env, check=True)

@@ -182,11 +182,12 @@ end
     basicstyle=\BayCodeFont\small\color{BayText},
     columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,
     mathescape=false,texcl=false,escapeinside={}{},escapebegin={},escapeend={}}}{}
-\newtcolorbox{definitionbox}[2][]{baybox=BayPrimary,
+\tcbset{bayprosebox/.style={baybox=#1}}
+\newtcolorbox{definitionbox}[2][]{bayprosebox=BayPrimary,
   colback=BayAccent!80!lightgray,#1}
-\newtcolorbox{examplebox}[2][]{baybox=BayExample,
+\newtcolorbox{examplebox}[2][]{bayprosebox=BayExample,
   colback=BayExampleLight!80!lightgray,#1}
-\newtcolorbox{hintbox}[2][]{baybox=BayHint,
+\newtcolorbox{hintbox}[2][]{bayprosebox=BayHint,
   colback=BayHintLight!80!lightgray,#1}
-\newtcolorbox{solutionbox}[2][]{baybox=BaySolution,
+\newtcolorbox{solutionbox}[2][]{bayprosebox=BaySolution,
   colback=BaySolutionLight!80!lightgray,#1}

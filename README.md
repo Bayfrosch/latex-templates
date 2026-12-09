@@ -99,6 +99,9 @@ docker compose run --rm latex --input import --output build/docker --target hand
 ```
 
 Other targets are `all`, `presentation`, `animated`, and `documents`.
+The build target selects the slide mode. For example, `presentation` builds
+both variants even if the source declares `[handout]`. When compiling a single
+file directly, use `[handout]` for the print version or `[animated]` for overlays.
 Input and output folders must be inside this repository. Use paths relative to
 this folder in container commands.
 
@@ -135,10 +138,23 @@ For presentations, provide a shorter author name for the footer:
 \author[Short name]{Your full name}
 ```
 
+Slides keep explicit frame titles and subtitles. An untitled frame inside a
+subsection uses the numbered subsection as its title. For longer decks, use
+`\documentclass[compactfootline]{baybeamer}` to show only the current section's
+link in the footer. Use `\section[Short label]{Full section title}` for long
+section names.
+
 For sheets, set the running header with:
 
 ```latex
 \sheetheader{Your header}
+```
+
+Sheets also accept a short author name for the running header. Separate authors
+with `\and` to give each author a line on the title page.
+
+```latex
+\author[Alice and Bob]{Alice Example \and Bob Example}
 ```
 
 Sheets default to `onecolumn` and `linenumbers`. Choose `onecolumn` or
@@ -162,7 +178,8 @@ Your content goes here.
 ```
 
 Keep the braces even when they are empty. You can use them for a note in the
-LaTeX source.
+LaTeX source. On sheets, these boxes can continue across pages and columns.
+Use `[unbreakable]` to keep an individual box together.
 
 ### Code blocks and LiveCodes
 

@@ -20,6 +20,8 @@
   headheight=15pt,headsep=5mm]{geometry}
 \RequirePackage[skip=\baselineskip]{parskip}
 \RequirePackage{baycontent}
+\tcbuselibrary{breakable}
+\tcbset{bayprosebox/.append style={breakable}}
 \RequirePackage{amsmath}
 \RequirePackage{graphicx}
 \RequirePackage{fancyhdr}
@@ -75,10 +77,16 @@
 
 \newcommand{\sheetheader}[1]{\def\bay@sheetheader{#1}}
 \sheetheader{\@title}
+\newcommand{\bay@sheetauthor}{\@author}
+\RenewDocumentCommand{\author}{o m}{%
+  \gdef\@author{#2}%
+  \IfNoValueTF{#1}
+    {\gdef\bay@sheetauthor{\@author}}
+    {\gdef\bay@sheetauthor{#1}}}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\color{BayText}\bay@sheetheader}
-\fancyhead[R]{\small\color{BayText}\@author}
+\fancyhead[R]{\small\color{BayText}\def\and{\unskip,\space}\bay@sheetauthor}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -101,7 +109,7 @@
     \vspace{1em}
     {\fontsize{28}{34}\selectfont\bfseries\@title\par}
     \vspace{1em}
-    {\large\@author\par}
+    {\large\let\and\par\@author\par}
     \vspace{.4em}
     {\small\color{BayText!65!white}\@date\par}
     \vspace{2em}

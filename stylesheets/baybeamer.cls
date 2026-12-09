@@ -12,12 +12,24 @@
 \PassOptionsToClass{aspectratio=169}{beamer}
 \DeclareOption{animated}{\bay@animatedtrue}
 \DeclareOption{handout}{\bay@handouttrue}
+\DeclareOption{trans}{\ifdefined\BayBuildMode\else\PassOptionsToClass{trans}{beamer}\fi}
+\DeclareOption{compactfootline}{\PassOptionsToPackage{compactfootline}{beamerthemeBay}}
 \DeclareOption*{\PassOptionsToClass{\CurrentOption}{beamer}}
 \ProcessOptions\relax
-\ifbay@animated
-  \ifbay@handout
-    \ClassError{baybeamer}{Options animated and handout are mutually exclusive}
-      {Select animated for overlays or handout for printable slides.}
+% The folder builder selects the output mode independently of source options.
+\ifdefined\BayBuildMode
+  \def\bay@handoutmode{handout}
+  \ifx\BayBuildMode\bay@handoutmode
+    \bay@handouttrue
+  \else
+    \bay@handoutfalse
+  \fi
+\else
+  \ifbay@animated
+    \ifbay@handout
+      \ClassError{baybeamer}{Options animated and handout are mutually exclusive}
+        {Select animated for overlays or handout for printable slides.}
+    \fi
   \fi
 \fi
 \ifbay@handout
